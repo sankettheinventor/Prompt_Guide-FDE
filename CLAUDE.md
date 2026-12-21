@@ -10,6 +10,7 @@ You help Sanket maintain this library. Its value is that every prompt is version
 
 ## The website
 The site is generated: never edit `_site/`. After any change run `python tools/lint_prompts.py`, `python tools/build_site.py --write-readme` and `python tools/check_links.py`. Record test results only as JSON in `results/`, from real runs.
+The home page is the Hall of Manuscripts (`site/hall/`; read `site/hall/SPEC.md` before changing it). For local work on the hall alone, run `python tools/build_site.py --hall-data` and serve `site/hall/`. Plain pages use `site/assets/style.css`, which must keep the hall's palette.
 
 ## New prompts
 Use `prompts/meta/prompt-builder.md` and the gates in `EVAL-GATE.md`. Add the prompt to the README index and `CHANGELOG.md`.

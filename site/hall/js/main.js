@@ -45,7 +45,8 @@ async function boot() {
 function showFallback() {
   $("#gate").hidden = true; $("#veil").classList.add("is-gone");
   const fb = $("#fallback"); fb.hidden = false;
-  fb.innerHTML = '<p>This device can\'t draw the hall. <a href="../prompts/">Browse the plain library</a>.</p>';
+  fb.innerHTML = '<p>This device can\'t draw the hall, so here is the plain library. <a href="library/">Open it now</a>.</p>';
+  setTimeout(() => location.replace("library/"), 2500);
 }
 
 // ---------- the invitation ----------
@@ -60,7 +61,11 @@ async function enter(sound) {
   ["#hud", "#bar", "#hint"].forEach((s) => ($(s).hidden = false));
   setTimeout(fadeHint, 8000);
   wireWorld();
-  startTour(1);
+  // a link such as index.html#p=ai-redteam-planner opens that manuscript instead of the tour
+  const want = new URLSearchParams(location.hash.slice(1)).get("p");
+  const wi = want ? data.prompts.findIndex((p) => p.name === want) : -1;
+  if (wi >= 0) { tour.step = 2; setTourButton(false); await focusFrame(wi, 2000); openScroll(wi); }
+  else startTour(1);
 }
 $("#enter-sound").addEventListener("click", () => enter(true));
 $("#enter-quiet").addEventListener("click", () => enter(false));
@@ -270,6 +275,7 @@ function fill(p) {
   $("#s-summary").textContent = p.summary;
   $("#s-status").textContent = tested ? `Tested on ${p.tested_on}` : "Not yet tested";
   $("#s-copied").textContent = "";
+  $("#s-page").href = `prompts/${p.name}/`;
   $("#s-text").innerHTML = promptHTML(p.text);
   $("#s-slots").innerHTML = p.slots.map((s, i) => `<label class="slot-field"><span>${esc(s)}</span><textarea data-slot="${i}" rows="${s.length > 40 ? 4 : 2}"></textarea></label>`).join("") || "<p>This prompt has no slots to fill.</p>";
   $("#s-research").innerHTML =
@@ -296,6 +302,7 @@ function openScroll(i) {
   current = i; scrollOpen = true; lastFocus = document.activeElement;
   fill(data.prompts[i]);
   $("#pill").hidden = true;
+  if (!tour.on) hush();
   const sc = $("#scroll"); sc.hidden = false;
   const h = $(".parchment").getBoundingClientRect().height;
   sc.style.setProperty("--half", `${Math.round(h / 2)}px`);

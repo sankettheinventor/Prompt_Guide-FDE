@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 — 2026-12-21
+- The Hall of Manuscripts is now the site's home page: a walkable night hall of the 31 prompts with generated music, a narrated tour, scrolls to read and copy, and the verses panel. Source in `site/hall/`, design in `site/hall/SPEC.md`.
+- The plain pages (library, prompts, results, guides, FDE) now share the hall's look: parchment pages with gilded rollers on night indigo, Tiro Devanagari Sanskrit and Hind. The light/dark toggle and the old fonts are gone.
+- The old home page moved to `/library/`. Each prompt page links to its manuscript in the hall (`index.html#p=<name>`), and each scroll links back to its page.
+- New social image from the invitation scene.
+
 ## 1.3.0 — 2026-12-21
 - signature-website-builder 0.2.0: skills roster, reference board, scene storyboard, sound and voice direction, colour method, viewport rules, technology choice and reference-fidelity checks, after the owner's review of the first build.
 - New run file: runs/2026-12-21-hall-of-manuscripts.md. Visual references are kept in references-private/ (git-ignored).

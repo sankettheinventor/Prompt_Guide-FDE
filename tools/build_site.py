@@ -128,7 +128,7 @@ def md_to_html(md_text: str, src: Path, depth: int, routes: dict) -> str:
 
 
 # ---------------------------------------------------------------- page shell
-NAV = [("prompts/", "Prompts"), ("results/", "Results"), ("why-it-works/", "Why it works"),
+NAV = [("library/", "Library"), ("prompts/", "Prompts"), ("results/", "Results"), ("why-it-works/", "Why it works"),
        ("guides/", "Guides"), ("fde/", "FDE case studies")]
 
 
@@ -154,19 +154,18 @@ def page(title: str, body: str, depth: int, path: str, desc: str = "", absolute:
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{CFG['base_url']}assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#07142c">
 <link rel="icon" href="{up}assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="{up}assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{up}fonts/hind-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}assets/style.css">
-<script>try{{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="{up}index.html"><span class="brand-mark" aria-hidden="true"></span>{CFG['title']}<span class="brand-by">by {CFG['owner']}</span></a>
+    <a class="brand" href="{up}index.html" title="Back to the hall"><span class="brand-mark" aria-hidden="true"></span>{CFG['title']}<span class="brand-by">by {CFG['owner']}</span></a>
     <nav aria-label="Main">{nav}<a href="{CFG['repo_url']}">GitHub</a></nav>
-    <button class="theme-toggle" type="button" aria-label="Switch colour theme"><span aria-hidden="true"></span></button>
+    <a class="hall-link" href="{up}index.html">Enter the hall</a>
   </div>
 </header>
 <main id="main" class="wrap">
@@ -178,6 +177,7 @@ def page(title: str, body: str, depth: int, path: str, desc: str = "", absolute:
     <p><a href="{up}downloads/prompt-guide.zip">Download the whole library (zip)</a></p>
   </div>
 </footer>
+<script type="module">import {{ dissolve }} from "{up}js/sand.js"; window.sandDissolve = dissolve;</script>
 <script src="{up}assets/app.js" defer></script>
 </body>
 </html>
@@ -231,14 +231,14 @@ def build_home(prompts, parts) -> str:
     by_cat = []
     for key, label in CATS.items():
         items = [p for p in prompts if p["category"] == key]
-        links = "".join(f'<li><a href="prompts/{p["name"]}/">{esc(p["name"])}</a><span>{esc(p["summary"])}</span></li>'
+        links = "".join(f'<li><a href="../prompts/{p["name"]}/">{esc(p["name"])}</a><span>{esc(p["summary"])}</span></li>'
                         for p in items)
         by_cat.append(f'<section class="cat-block"><h3>{label}</h3><ul class="plain-list">{links}</ul></section>')
     body = f"""
 <section class="hero">
   <h1>{esc(CFG['tagline'])}</h1>
   <p class="lede">A library of {n} prompts for engineering leadership, analysis, engineering, security and documentation work with Claude. Each one is built from the same fifteen parts, carries its own scoring checklist, and says honestly whether it has been tested.</p>
-  <p class="hero-actions"><a class="btn btn-primary" href="prompts/">Browse the prompts</a><a class="btn" href="why-it-works/">See the evidence</a></p>
+  <p class="hero-actions"><a class="btn btn-primary" href="../prompts/">Browse the prompts</a><a class="btn" href="../why-it-works/">See the evidence</a><a class="btn" href="../index.html">Walk the hall</a></p>
 </section>
 <section class="anatomy" aria-labelledby="anatomy-h">
   <h2 id="anatomy-h">Every prompt has the same fifteen parts</h2>
@@ -254,14 +254,14 @@ def build_home(prompts, parts) -> str:
       <tr><th scope="row">Design-reviewed against an expert checklist</th><td>{reviewed}</td></tr>
     </tbody>
   </table>
-  <p><a href="results/">How results are recorded</a></p>
+  <p><a href="../results/">How results are recorded</a></p>
 </section>
 <section class="catalogue-preview" aria-labelledby="cats-h">
   <h2 id="cats-h">What's in the library</h2>
   <div class="cat-grid">{''.join(by_cat)}</div>
 </section>
 """
-    return page(CFG["title"], body, 0, "")
+    return page("Library", body, 1, "library/", "The plain library: every prompt, its parts, and where testing stands.")
 
 
 def build_catalogue(prompts) -> str:
@@ -332,6 +332,7 @@ def build_prompt_page(p, parts, routes) -> str:
       </tbody></table>
       <p><a href="../../downloads/prompts/{p['name']}.md" download>Download the .md file</a></p>
       <p><a href="{CFG['repo_url']}/blob/main/{p['src']}">View source and history</a></p>
+      <p><a href="../../index.html#p={p['name']}">See it in the hall</a></p>
     </aside>
     <div class="item-main">
       <section aria-labelledby="purpose-h"><h2 id="purpose-h">What it does</h2><p>{esc(p['role'])}</p></section>
@@ -500,7 +501,7 @@ def main(argv):
     parts = template_parts()
     routes = {p["src"]: f"prompts/{p['name']}/" for p in prompts}
     routes.update({"TEMPLATE.md": "guides/template/", "EVAL-GATE.md": "guides/eval-gate/",
-                   "context/CONTEXT-PACK-TEMPLATE.md": "guides/context-packs/", "README.md": "index.html",
+                   "context/CONTEXT-PACK-TEMPLATE.md": "guides/context-packs/", "README.md": "library/",
                    "fde/README.md": "fde/",
                    "fde/case-studies/cold-chain-logistics-ai-assistant/README.md": "fde/cold-chain-logistics-ai-assistant/"})
 
@@ -508,7 +509,7 @@ def main(argv):
         shutil.rmtree(OUT)
     shutil.copytree(ROOT / "site" / "assets", OUT / "assets")
 
-    write("index.html", build_home(prompts, parts))
+    write("library/index.html", build_home(prompts, parts))
     write("prompts/index.html", build_catalogue(prompts))
     for p in prompts:
         write(f"prompts/{p['name']}/index.html", build_prompt_page(p, parts, routes))
@@ -538,8 +539,13 @@ def main(argv):
                            f'It may have been renamed.</p><p><a class="btn btn-primary" href="{BASE_PATH}prompts/">Browse the prompts</a></p>',
                            0, "404.html", absolute=True))
     write(".nojekyll", "")
-    shutil.copytree(ROOT / "site" / "hall", OUT / "hall", ignore=shutil.ignore_patterns("data", "SPEC.md"))
-    write_hall(prompts, OUT / "hall" / "data" / "hall.json")
+    # the hall is the home page; its files sit at the site root
+    hall = ROOT / "site" / "hall"
+    shutil.copy(hall / "index.html", OUT / "index.html")
+    shutil.copy(hall / "hall.css", OUT / "hall.css")
+    for folder in ["js", "vendor", "fonts"]:
+        shutil.copytree(hall / folder, OUT / folder)
+    write_hall(prompts, OUT / "data" / "hall.json")
 
     # downloads: each prompt file, the research PDFs, and the whole library
     dl = OUT / "downloads"
@@ -554,7 +560,7 @@ def main(argv):
             for f in sorted((ROOT / folder).rglob("*")):
                 if f.is_file() and "__pycache__" not in f.parts:
                     z.write(f, f"prompt-guide/{f.relative_to(ROOT).as_posix()}")
-    (OUT / "data").mkdir()
+    (OUT / "data").mkdir(exist_ok=True)
     (OUT / "data" / "prompts.json").write_text(json.dumps(
         [{k: p[k] for k in ("name", "summary", "version", "category", "effort", "status", "slots")} for p in prompts],
         indent=1), encoding="utf-8")

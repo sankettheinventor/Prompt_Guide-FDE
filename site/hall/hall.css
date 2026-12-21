@@ -52,8 +52,8 @@ canvas#world.is-drag { cursor: grabbing; } canvas#world.is-over { cursor: pointe
 .hud { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px; pointer-events: none; }
 .hud-brand { font: 400 21px/1 var(--display); text-shadow: 0 1px 12px rgba(7,20,44,.9); pointer-events: auto; }
 .hud-links { display: flex; gap: 6px; pointer-events: auto; }
-.hud-links button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(7,20,44,.5); box-shadow: inset 0 0 0 1px rgba(214,168,78,.45); backdrop-filter: blur(6px); cursor: pointer; font-size: 14px; }
-.hud-links button:hover { box-shadow: inset 0 0 0 1px var(--gold); }
+.hud-links button, .hud-links a { display: inline-flex; align-items: center; color: var(--ivory); text-decoration: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(7,20,44,.5); box-shadow: inset 0 0 0 1px rgba(214,168,78,.45); backdrop-filter: blur(6px); cursor: pointer; font-size: 14px; }
+.hud-links button:hover, .hud-links a:hover { box-shadow: inset 0 0 0 1px var(--gold); }
 .hint { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 15; margin: 0; padding: 6px 14px; border-radius: 999px; background: rgba(7,20,44,.55); color: var(--mist); font-size: 14px; white-space: nowrap; transition: opacity 600ms; }
 .hint.is-faded { opacity: 0; }
 
@@ -98,6 +98,9 @@ canvas#world.is-drag { cursor: grabbing; } canvas#world.is-over { cursor: pointe
 .s-summary { margin: 0; color: var(--ink-soft); font-size: 16px; }
 .s-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 14px 0 12px; }
 .s-status { font-size: 14px; color: #6b2f12; padding: 3px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(107,47,18,.45); }
+.s-page { font-size: 14px; color: #0f4f6b; }
+.l-plain { margin: 22px 0 0; color: var(--mist); font-size: 15px; }
+.l-plain a { color: var(--flame); }
 .s-copied { font-size: 14px; font-weight: 600; color: #0f5a52; }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid rgba(42,26,11,.25); overflow-x: auto; }
 .tabs button { flex: none; min-height: 42px; padding: 0 14px; border: 0; background: none; cursor: pointer; color: var(--ink-soft); font-weight: 500; border-bottom: 2px solid transparent; }

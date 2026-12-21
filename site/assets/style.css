@@ -1,59 +1,39 @@
-/* Prompt Guide: datasheet style. Tokens first; components after. */
-@font-face {
-  font-family: "Archivo";
-  src: url("fonts/archivo-var.woff2") format("woff2-variations"), url("fonts/archivo-var.woff2") format("woff2");
-  font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
-}
-@font-face { font-family: "Plex Mono"; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Plex Mono"; src: url("fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+/* Prompt Guide: the plain pages, set in the hall's world.
+   Night indigo around, a parchment manuscript to read on, gold for gilding, teal only for what you touch. */
+@font-face { font-family: "Tiro Devanagari Sanskrit"; src: url("../fonts/tiro-latin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Tiro Devanagari Sanskrit"; src: url("../fonts/tiro-latin-italic.woff2") format("woff2"); font-style: italic; font-display: swap; }
+@font-face { font-family: "Hind"; src: url("../fonts/hind-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Hind"; src: url("../fonts/hind-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Hind"; src: url("../fonts/hind-600.woff2") format("woff2"); font-weight: 600 800; font-display: swap; }
 
 :root {
-  --paper: #f3f4f1;
-  --surface: #ffffff;
-  --ink: #182230;
-  --muted: #535d6b;
-  --rule: #c8cdd3;
-  --rule-soft: #e1e4e7;
-  --accent: #0e6b50;
-  --accent-ink: #ffffff;
-  --accent-wash: #dcebe4;
-  --draft: #8a5200;
-  --draft-wash: #fbf0dc;
-  --slot: #fff1b8;
-  --focus: #1d4ed8;
-  --sans: "Archivo", system-ui, sans-serif;
-  --mono: "Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* the night */
+  --night: #07142c; --deep: #0c1e40; --ivory: #f3e9d3; --mist: #b3bfd3;
+  --ember: #ff9a3d; --flame: #ffd58a; --gold: #d6a84e; --teal: #46e3d3;
+  /* the manuscript (these names are used by the components below) */
+  --paper: #ecdfc3;
+  --surface: rgba(255, 250, 238, .55);
+  --ink: #2a1a0b;
+  --muted: #5a4122;
+  --rule: rgba(42, 26, 11, .28);
+  --rule-soft: rgba(42, 26, 11, .14);
+  --accent: #0d4f4a;
+  --accent-ink: #f3e9d3;
+  --accent-wash: rgba(70, 227, 211, .16);
+  --draft: #6b2f12;
+  --draft-wash: rgba(214, 168, 78, .18);
+  --slot: rgba(214, 168, 78, .38);
+  --focus: #0d4f4a;
+  --sans: "Hind", system-ui, sans-serif;
+  --display: "Tiro Devanagari Sanskrit", Georgia, serif;
+  --mono: "Hind", system-ui, sans-serif;
   --measure: 68ch;
-  --step--1: 0.875rem;
+  --step--1: 0.9rem;
   --step-0: 1.0625rem;
   --step-1: 1.25rem;
-  --step-2: 1.6rem;
-  --step-3: clamp(2.1rem, 1.4rem + 3.2vw, 3.6rem);
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  --paper: #111816;
-  --surface: #18211f;
-  --ink: #e3e9e6;
-  --muted: #a1ada8;
-  --rule: #33403c;
-  --rule-soft: #24302d;
-  --accent: #74c7a5;
-  --accent-ink: #0b1210;
-  --accent-wash: #1d3129;
-  --draft: #e8b45c;
-  --draft-wash: #2c2414;
-  --slot: #4a3f12;
-  --focus: #8ab4ff;
+  --step-2: 1.75rem;
+  --step-3: clamp(2.3rem, 1.6rem + 3vw, 3.6rem);
   color-scheme: dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #111816; --surface: #18211f; --ink: #e3e9e6; --muted: #a1ada8;
-    --rule: #33403c; --rule-soft: #24302d; --accent: #74c7a5; --accent-ink: #0b1210;
-    --accent-wash: #1d3129; --draft: #e8b45c; --draft-wash: #2c2414; --slot: #4a3f12; --focus: #8ab4ff;
-    color-scheme: dark;
-  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -223,8 +203,7 @@ q { quotes: "\201C" "\201D"; }
 
 @media (max-width: 48rem) {
   .head-row { gap: .25rem 1rem; }
-  .theme-toggle { margin-left: auto; order: 2; }
-  .brand { order: 1; }
+    .brand { order: 1; }
   .site-head nav { order: 3; width: 100%; margin-left: 0; flex-wrap: nowrap; overflow-x: auto; gap: 1.1rem;
     scrollbar-width: none; padding-bottom: .15rem; }
   .site-head nav::-webkit-scrollbar { display: none; }
@@ -234,3 +213,75 @@ q { quotes: "\201C" "\201D"; }
   .strip-name { font-size: .85rem; }
   .strip-cell { min-height: 4.5rem; }
 }
+
+
+/* ---------------- the world layer ---------------- */
+body {
+  background:
+    radial-gradient(60rem 26rem at 50% -6rem, rgba(255, 154, 61, .20), transparent 70%),
+    radial-gradient(40rem 30rem at 100% 100%, rgba(70, 227, 211, .05), transparent 70%),
+    var(--night);
+  background-attachment: fixed;
+  color: var(--ink);
+}
+h1, h2, h3 { font-family: var(--display); font-weight: 400; font-stretch: normal; letter-spacing: 0; color: var(--ink); }
+h1 { font-size: var(--step-3); line-height: 1.04; }
+h2 { font-size: var(--step-2); }
+h3 { font-size: 1.35rem; }
+.lede { color: var(--muted); }
+
+/* header on the night */
+.site-head { background: transparent; border-bottom: 1px solid rgba(214, 168, 78, .35); }
+.brand { font-family: var(--display); font-weight: 400; font-stretch: normal; font-size: 1.35rem; color: var(--ivory); align-items: center; }
+.brand-by { color: var(--mist); font-family: var(--sans); }
+.brand-mark { width: .7rem; height: 1rem; clip-path: none; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 70%, #fff3cf 0 18%, var(--flame) 35%, var(--ember) 75%); box-shadow: 0 0 14px rgba(255, 154, 61, .8); }
+.site-head nav a { color: var(--ivory); }
+.site-head nav a:hover, .site-head nav a[aria-current] { border-bottom-color: var(--gold); }
+.hall-link { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 1rem; border-radius: 999px; font-weight: 600; text-decoration: none; color: #2a1404;
+  background: radial-gradient(120% 140% at 50% 0%, var(--flame), var(--ember) 70%); box-shadow: 0 0 0 1px rgba(255, 214, 140, .5), 0 6px 26px -6px rgba(255, 140, 50, .7); }
+.hall-link:hover { filter: brightness(1.06); }
+.site-head :focus-visible, .site-foot :focus-visible { outline-color: var(--teal); }
+
+/* the manuscript sheet, with gilded rollers */
+main.wrap { position: relative; margin-block: 2.6rem 2.6rem; padding: 2.4rem clamp(1.1rem, 4vw, 3.2rem) 3rem;
+  background: radial-gradient(130% 90% at 50% 30%, #f3e8cf 0%, var(--paper) 55%, #d9c59c 100%);
+  box-shadow: 0 0 70px -18px rgba(255, 200, 120, .55), inset 0 0 50px rgba(120, 80, 30, .28); }
+main.wrap::before, main.wrap::after { content: ""; position: absolute; left: -14px; right: -14px; height: 18px; border-radius: 9px;
+  background: linear-gradient(180deg, #5c3c12 0%, #e9c46e 28%, #fff1c4 40%, #c8963e 60%, #6b4514 100%);
+  box-shadow: 0 0 18px rgba(255, 200, 110, .45), 0 3px 8px rgba(0, 0, 0, .45); }
+main.wrap::before { top: -10px; } main.wrap::after { bottom: -10px; }
+
+/* buttons on parchment, as in the scroll */
+.btn { border-radius: 999px; border-color: var(--ink); font-family: var(--sans); font-weight: 600; }
+.btn:hover { background: rgba(255, 250, 238, .7); }
+.btn-primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn-primary:hover { background: #3d2612; filter: none; }
+.badge { border-radius: 999px; font-weight: 500; }
+.strip-cells { border-color: var(--ink); }
+.strip-cell[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.strip-cell:hover { background: rgba(214, 168, 78, .25); }
+.strip-note { border-left-color: var(--gold); }
+.cat-block h3, .cat-list, .guide-list, .item-head, .result, .prose thead th, .data thead th, .item-main thead th { border-color: rgba(42, 26, 11, .55); }
+.row-name, .guide-list a { font-family: var(--display); font-weight: 400; font-size: 1.2rem; font-stretch: normal; }
+.prompt-text { font-size: .95rem; border-width: 1px; border-color: var(--rule); border-radius: 4px; }
+.prompt-text .tag { color: #8a3a14; }
+.slot-field span { font-family: var(--sans); }
+.slot-field textarea, .filters input, .filters select { background: rgba(255, 250, 238, .7); font-family: var(--sans); border-radius: 6px; }
+.fill { border-radius: 6px; border-width: 1px; }
+.empty { border-radius: 6px; }
+
+/* footer on the night */
+.site-foot { border-top-color: rgba(214, 168, 78, .35); color: var(--mist); }
+.site-foot a { color: var(--flame); }
+
+/* copying: letters turn to sand and return */
+.sand-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+
+@media (max-width: 48rem) {
+  .hall-link { order: 2; margin-left: auto; min-height: 2.25rem; padding: 0 .8rem; font-size: .9rem; }
+  .site-head nav a { color: var(--ivory); }
+  main.wrap { width: calc(100% - 1.25rem); margin-block: 1.8rem; padding-top: 1.8rem; }
+  main.wrap::before, main.wrap::after { left: -6px; right: -6px; height: 14px; }
+}
+@media print { body { background: #fff; } main.wrap { box-shadow: none; background: #fff; } main.wrap::before, main.wrap::after, .hall-link { display: none; } }

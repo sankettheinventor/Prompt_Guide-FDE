@@ -1,21 +1,8 @@
-// Prompt Guide: theme toggle, anatomy strip, catalogue filters, copy and fill-in.
+// Prompt Guide: anatomy strip, catalogue filters, copy and fill-in.
 (function () {
   "use strict";
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
-
-  // Theme: light, dark, or follow the system (no stored choice).
-  const toggle = $(".theme-toggle");
-  if (toggle) {
-    toggle.addEventListener("click", () => {
-      const root = document.documentElement;
-      const current = root.dataset.theme ||
-        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      const next = current === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      try { localStorage.setItem("theme", next); } catch (e) { /* storage unavailable */ }
-    });
-  }
 
   // Anatomy strip: explain a part, and on prompt pages jump to it.
   $$(".strip").forEach((strip) => {
@@ -91,8 +78,13 @@
       }
       status.textContent = label;
       setTimeout(() => { status.textContent = ""; }, 4000);
+      // the copied letters drift away like sand and return (see js/sand.js)
+      const el = sandTarget;
+      if (el && window.sandDissolve) window.sandDissolve(el, { colour: "#6b4a22", reduced: matchMedia("(prefers-reduced-motion: reduce)").matches });
     };
+    let sandTarget = null;
     $$("[data-copy]").forEach((btn) => btn.addEventListener("click", () => {
+      sandTarget = btn.dataset.copy === "filled" ? $(".slot-fields") : $(".prompt-text");
       if (btn.dataset.copy === "filled") {
         const text = filled();
         const left = (text.match(/\{\{/g) || []).length;
