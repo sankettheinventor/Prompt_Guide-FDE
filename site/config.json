@@ -1,0 +1,15 @@
+{
+  "title": "Prompt Guide",
+  "owner": "Sanket Toraskar",
+  "tagline": "Prompts that say what they need, and show whether they work.",
+  "base_url": "https://sankettheinventor.github.io/Prompt_Guide-FDE/",
+  "repo_url": "https://github.com/sankettheinventor/Prompt_Guide-FDE",
+  "categories": [
+    ["leadership", "Leadership"],
+    ["thinking", "Thinking"],
+    ["engineering", "Engineering"],
+    ["security", "Security"],
+    ["docs", "Documents and SOPs"],
+    ["meta", "Library tools"]
+  ]
+}

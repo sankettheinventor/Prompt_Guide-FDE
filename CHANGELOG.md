@@ -1,0 +1,16 @@
+# Changelog
+
+## 1.1.0 — 2026-12-21
+- Public repo layout and GitHub Pages site, generated from the repo files by tools/build_site.py: catalogue with search and filters, a page per prompt with copy, fill-in, anatomy strip, eval checklist and results, plus results, why-it-works, guides and FDE pages.
+- New prompt: showcase-site-builder 0.1.0 (the prompt this site was built with; its run file is in runs/).
+- Every prompt header now has a `summary:` line; the README index is generated from it and CI fails if it is stale.
+- results/ holds recorded tests; the first is the red-team planner design review (labelled as a design score, not an output test).
+- CI workflow: structure check, README check, build, link check, deploy to Pages; read-only by default, Pages write only on the deploy job.
+- FDE section: structure and the Cold Chain Logistics AI Assistant page skeleton.
+
+## 1.0.0 — 2026-12-20
+- Master template v1.0: 15 parts. Added expert profile, examples, self-check with "Unmet criteria" report, cache boundary, context-pack slot and recap to the research-I anatomy.
+- 29 prompts across leadership, thinking, engineering, security, docs and meta. All pass the design check; none has passed the output test yet.
+- prd-writer 0.2.0 and ai-redteam-planner 0.2.0 moved onto template v1.0.
+- Added EVAL-GATE.md, the context pack template, tools/lint_prompts.py and CLAUDE.md.
+- Research docs I and II added under research/.

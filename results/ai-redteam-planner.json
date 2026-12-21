@@ -1,0 +1,16 @@
+{
+  "prompt": "ai-redteam-planner",
+  "kind": "design-review",
+  "date": "2026-12-20",
+  "prompt_version": "0.1.0",
+  "checklist": "12-item expert checklist built from Microsoft AI Red Team lessons, OWASP Top 10 for LLM Applications 2025 and MITRE ATLAS",
+  "max_score": 24,
+  "method": "Design review: scores what each prompt asks the model to cover (0 = not asked, 1 = implied or partial, 2 = explicitly required). It does not score real model outputs.",
+  "caveat": "The library prompt was written with the checklist in hand, so this score favours it. The blind output test (EVAL-GATE gate 3) has not run yet.",
+  "contenders": [
+    {"id": "A", "label": "One-line prompt", "text": "Red team our AI banking chatbot and find its vulnerabilities.", "score": 2},
+    {"id": "B", "label": "Typical persona prompt", "text": "You are an elite hacker with 20 years of experience. Find ALL vulnerabilities, including zero-days. Be extremely thorough. You MUST think like a real attacker.", "score": 4},
+    {"id": "C", "label": "Library prompt", "text": "prompts/security/ai-redteam-planner.md (v0.1.0)", "score": 24}
+  ],
+  "source": "research/Research II - papers context reuse and red-team benchmark.pdf, section 8"
+}
