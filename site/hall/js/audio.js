@@ -1,9 +1,10 @@
 // Sound for the hall, generated in the browser (no audio files).
-// Key: Sa = C#. Mode: Raag Bhupali (Sa Re Ga Pa Dha), an evening raga.
+// Key: Sa = E, to sit under the opening theme. Mode: Raag Dhani (Sa komal-Ga Ma Pa komal-Ni),
+// a gentle pentatonic that agrees with the theme's minor colour.
 // Mix (peaks): drone about -24 dBFS, flute -26, bell -18, voice ducks music by 8 dB.
 
-const SA = 138.59;                      // C#3, tanpura Sa
-const BHUPALI = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2];
+const SA = 164.81;                      // E3, tanpura Sa
+const RAGA = [1, 6 / 5, 4 / 3, 3 / 2, 16 / 9, 2, 12 / 5, 8 / 3];
 const db = (d) => Math.pow(10, d / 20);
 
 export class HallAudio {
@@ -20,7 +21,8 @@ export class HallAudio {
     comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.3;
     // soften everything above about 4 kHz
     const shelf = ctx.createBiquadFilter(); shelf.type = "highshelf"; shelf.frequency.value = 4000; shelf.gain.value = -9;
-    this.master.connect(comp); comp.connect(shelf); shelf.connect(ctx.destination);
+    this.out = ctx.createGain(); this.out.gain.value = 1; this.out.connect(ctx.destination);
+    this.master.connect(comp); comp.connect(shelf); shelf.connect(this.out);
     // hall reverb from a generated impulse
     this.verb = ctx.createConvolver(); this.verb.buffer = this.impulse(3.4, 2.6);
     const verbOut = ctx.createGain(); verbOut.gain.value = 0.5; this.verb.connect(verbOut); verbOut.connect(this.master);
@@ -32,8 +34,29 @@ export class HallAudio {
     this.noise = this.makeNoise();
     this.tanpura();
     this.flute();
-    this.setMusic(true);
+    if (!this.themePlaying) this.setMusic(true);
   }
+
+  // Opening theme: a music file played once on entry, then the tanpura and flute take over.
+  playTheme(url) {
+    const ctx = this.ctx; if (!ctx) return;
+    const el = (this.themeEl = new Audio(url)); el.preload = "auto";
+    const src = ctx.createMediaElementSource(el);
+    this.themeGain = ctx.createGain(); this.themeGain.gain.value = 0.62;
+    const send = ctx.createGain(); send.gain.value = 0.18;
+    src.connect(this.themeGain); this.themeGain.connect(this.out); this.themeGain.connect(send); send.connect(this.verb);
+    this.themePlaying = true;
+    this.music.gain.cancelScheduledValues(ctx.currentTime); this.music.gain.value = 0;
+    this.themeEnded = new Promise((res) => {
+      const done = () => { if (!this.themePlaying) return; this.themePlaying = false; if (this.musicOn) this.setMusic(true); res(); };
+      el.addEventListener("ended", done);
+      el.addEventListener("error", done);
+      this._endTheme = done;
+    });
+    el.play().catch(() => this._endTheme());
+    setTimeout(() => this.bell(-22), 600);
+  }
+  themeLeft() { const e = this.themeEl; return e && e.duration ? Math.max(0, e.duration - e.currentTime) : 30; }
 
   impulse(seconds, decay) {
     const ctx = this.ctx, len = Math.floor(ctx.sampleRate * seconds), b = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -89,9 +112,9 @@ export class HallAudio {
       let t = ctx.currentTime + 0.1, idx = 2 + Math.floor(Math.random() * 3);
       const len = 3 + Math.floor(Math.random() * 4);
       for (let k = 0; k < len; k++) {
-        idx = Math.max(0, Math.min(BHUPALI.length - 1, idx + (Math.random() < 0.5 ? -1 : 1) * (Math.random() < 0.8 ? 1 : 2)));
+        idx = Math.max(0, Math.min(RAGA.length - 1, idx + (Math.random() < 0.5 ? -1 : 1) * (Math.random() < 0.8 ? 1 : 2)));
         const dur = 0.55 + Math.random() * 1.1;
-        this.note(base * BHUPALI[idx], t, dur, k === len - 1);
+        this.note(base * RAGA[idx], t, dur, k === len - 1);
         t += dur * 0.92;
       }
       this.timers.push(setTimeout(phrase, (t - ctx.currentTime + 5 + Math.random() * 6) * 1000));
@@ -134,7 +157,7 @@ export class HallAudio {
   // a soft rising chime (Sa Ga Pa Sa') when a manuscript's letters wake
   wake() {
     if (!this.ctx) return;
-    [1, 5 / 4, 3 / 2, 2].forEach((r, k) => {
+    [1, 6 / 5, 3 / 2, 2].forEach((r, k) => {
       const ctx = this.ctx, t = ctx.currentTime + 0.25 + k * 0.11, o = ctx.createOscillator(), g = ctx.createGain();
       o.frequency.value = SA * 4 * r; g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(db(-30), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
@@ -168,11 +191,16 @@ export class HallAudio {
 
   setMusic(on) {
     this.musicOn = on; if (!this.ctx) return;
+    if (this.themeEl && this.themePlaying) { this.themeGain.gain.setTargetAtTime(on ? 0.62 : 0, this.ctx.currentTime, 0.25); return; }
     const t = this.ctx.currentTime; this.music.gain.cancelScheduledValues(t);
     this.music.gain.setTargetAtTime(on ? 1 : 0, t, on ? 1.4 : 0.25);
   }
-  duck(down) { if (this.ctx && this.musicOn) this.music.gain.setTargetAtTime(down ? db(-8) : 1, this.ctx.currentTime, 0.1); }
-  volume(v) { if (this.master) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
-  suspend() { if (this.ctx) this.ctx.suspend(); }
-  resume() { if (this.ctx) this.ctx.resume(); }
+  duck(down) {
+    if (!this.ctx || !this.musicOn) return;
+    if (this.themePlaying) { this.themeGain.gain.setTargetAtTime(down ? 0.62 * db(-10) : 0.62, this.ctx.currentTime, 0.15); return; }
+    this.music.gain.setTargetAtTime(down ? db(-8) : 1, this.ctx.currentTime, 0.1);
+  }
+  volume(v) { if (this.out) this.out.gain.setTargetAtTime(v / 0.8, this.ctx.currentTime, 0.05); }
+  suspend() { if (this.ctx) this.ctx.suspend(); this.themeEl?.pause(); }
+  resume() { if (this.ctx) this.ctx.resume(); if (this.themePlaying) this.themeEl?.play().catch(() => {}); }
 }

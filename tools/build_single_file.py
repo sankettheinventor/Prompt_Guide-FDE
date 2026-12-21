@@ -6,7 +6,10 @@ with esbuild, embeds the fonts and prompt data, and writes a single
 `dist/prompt-guide-hall.html` that opens straight from disk.
 
 Needs esbuild:  npm install --no-save esbuild   (or set ESBUILD=/path/to/esbuild)
-Run:            python tools/build_single_file.py
+Run:            python tools/build_single_file.py [--theme path/to/music.mp3] [--out file.html]
+
+--theme embeds an opening music track. Use only music you have the rights to share;
+a build with a theme is for private use and is written outside the public site.
 """
 import base64
 import json
@@ -38,7 +41,14 @@ def font_url(name: str) -> str:
     return f"data:font/woff2;base64,{data}"
 
 
+def data_url(path: Path, mime: str) -> str:
+    return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"
+
+
 def main() -> int:
+    args = sys.argv[1:]
+    theme = Path(args[args.index("--theme") + 1]) if "--theme" in args else None
+    out = Path(args[args.index("--out") + 1]) if "--out" in args else OUT
     tmp = Path(tempfile.mkdtemp())
     shutil.copytree(HALL / "js", tmp / "js")
     shutil.copytree(HALL / "vendor", tmp / "vendor")
@@ -76,7 +86,11 @@ def main() -> int:
     html = re.sub(r'<link rel="preload"[^>]*>\n', "", html)
     html = html.replace('<link rel="stylesheet" href="hall.css">', f"<style>\n{css}\n</style>")
     html = re.sub(r'<script type="importmap">.*?</script>\n', "", html, flags=re.S)
-    html = html.replace('<script type="module" src="js/main.js"></script>', f"<script>\n{js}\n</script>")
+    narration = [data_url(f, "audio/mpeg") for f in sorted((HALL / "narration").glob("line-*.mp3"))]
+    pre = f"window.__NARRATION={json.dumps(narration)};"
+    if theme:
+        pre += f"window.__THEME={json.dumps(data_url(theme, 'audio/mpeg'))};"
+    html = html.replace('<script type="module" src="js/main.js"></script>', f"<script>{pre}</script>\n<script>\n{js}\n</script>")
     # remove links that point at the plain site pages
     html = html.replace('    <a href="library/">Library</a>\n', "")
     html = html.replace('        <a class="s-page" id="s-page" href="prompts/">Its own page</a>\n',
@@ -84,10 +98,10 @@ def main() -> int:
     html = re.sub(r'    <p class="l-plain">.*?</p>\n', "", html)
     html = html.replace('<a href="library/">Open the plain library</a>',
                         '<a href="https://sankettheinventor.github.io/Prompt_Guide-FDE/library/">Open the plain library online</a>')
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(html, encoding="utf-8")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
     shutil.rmtree(tmp)
-    print(f"Wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size // 1024} KB)")
+    print(f"Wrote {out} ({out.stat().st_size // 1024} KB)")
     return 0
 
 

@@ -65,37 +65,39 @@
   <button type="button" class="b" data-open="list" aria-label="All manuscripts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </div>
 
-<!-- the scroll -->
+<!-- the open manuscript: a full page with even margins -->
 <div class="scroll" id="scroll" role="dialog" aria-modal="true" aria-labelledby="s-title" hidden>
-  <div class="scroll-light" aria-hidden="true"></div>
-  <div class="roller roller-top" aria-hidden="true"><i class="cap"></i><i class="rod"></i><i class="cap"></i></div>
   <article class="parchment" data-sand-view>
-    <header class="s-head">
-      <p class="s-area" id="s-area"></p>
-      <h2 id="s-title"></h2>
-      <p class="s-summary" id="s-summary"></p>
-      <div class="s-actions">
-        <button type="button" class="btn btn-ink" id="s-copy">Copy prompt</button>
-        <span class="s-status" id="s-status"></span>
-        <a class="s-page" id="s-page" href="prompts/">Its own page</a>
-        <span class="s-copied" id="s-copied" role="status" aria-live="polite"></span>
+    <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i><i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
+    <button type="button" class="s-close" id="s-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Close</span></button>
+    <div class="s-scroll" id="s-body" tabindex="0">
+      <header class="s-head">
+        <div class="s-top">
+          <p class="s-area" id="s-area"></p>
+        </div>
+        <h2 id="s-title"></h2>
+        <p class="s-summary" id="s-summary"></p>
+        <div class="s-actions">
+          <button type="button" class="btn-seal" id="s-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 15V6a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Copy prompt</span></button>
+          <span class="s-status" id="s-status"></span>
+          <a class="s-page" id="s-page" href="prompts/">Its own page</a>
+          <span class="s-copied" id="s-copied" role="status" aria-live="polite"></span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Manuscript">
+          <button role="tab" type="button" aria-selected="true" data-tab="prompt">Prompt</button>
+          <button role="tab" type="button" aria-selected="false" data-tab="fill">Fill in</button>
+          <button role="tab" type="button" aria-selected="false" data-tab="research">Research</button>
+          <button role="tab" type="button" aria-selected="false" data-tab="results">Results</button>
+        </div>
+      </header>
+      <div class="s-body">
+        <section role="tabpanel" data-panel="prompt"><pre class="s-text" id="s-text"></pre></section>
+        <section role="tabpanel" data-panel="fill" hidden><p class="s-lead">Write your material into each slot, then copy the filled prompt.</p><div id="s-slots"></div><button type="button" class="btn-seal" id="s-copy-filled"><span>Copy filled prompt</span></button></section>
+        <section role="tabpanel" data-panel="research" hidden><div id="s-research"></div></section>
+        <section role="tabpanel" data-panel="results" hidden><div id="s-results"></div></section>
       </div>
-      <div class="tabs" role="tablist" aria-label="Manuscript">
-        <button role="tab" type="button" aria-selected="true" data-tab="prompt">Prompt</button>
-        <button role="tab" type="button" aria-selected="false" data-tab="fill">Fill in</button>
-        <button role="tab" type="button" aria-selected="false" data-tab="research">Research</button>
-        <button role="tab" type="button" aria-selected="false" data-tab="results">Results</button>
-      </div>
-    </header>
-    <div class="s-body" id="s-body" tabindex="0">
-      <section role="tabpanel" data-panel="prompt"><pre class="s-text" id="s-text"></pre></section>
-      <section role="tabpanel" data-panel="fill" hidden><p class="s-lead">Write your material into each slot, then copy the filled prompt.</p><div id="s-slots"></div><button type="button" class="btn btn-ink" id="s-copy-filled">Copy filled prompt</button></section>
-      <section role="tabpanel" data-panel="research" hidden><div id="s-research"></div></section>
-      <section role="tabpanel" data-panel="results" hidden><div id="s-results"></div></section>
     </div>
   </article>
-  <div class="roller roller-bottom" aria-hidden="true"><i class="cap"></i><i class="rod"></i><i class="cap"></i></div>
-  <button type="button" class="s-close" id="s-close">Roll it up</button>
 </div>
 
 <!-- all manuscripts -->

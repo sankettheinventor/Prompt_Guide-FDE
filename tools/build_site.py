@@ -543,7 +543,7 @@ def main(argv):
     hall = ROOT / "site" / "hall"
     shutil.copy(hall / "index.html", OUT / "index.html")
     shutil.copy(hall / "hall.css", OUT / "hall.css")
-    for folder in ["js", "vendor", "fonts"]:
+    for folder in ["js", "vendor", "fonts", "narration"]:
         shutil.copytree(hall / folder, OUT / folder)
     write_hall(prompts, OUT / "data" / "hall.json")
 

@@ -80,7 +80,7 @@
       setTimeout(() => { status.textContent = ""; }, 4000);
       // the copied letters drift away like sand and return (see js/sand.js)
       const el = sandTarget;
-      if (el && window.sandDissolve) window.sandDissolve(el, { colour: "#6b4a22", reduced: matchMedia("(prefers-reduced-motion: reduce)").matches });
+      if (el && window.sandDissolve) window.sandDissolve(el, { colour: "#b8892f", reduced: matchMedia("(prefers-reduced-motion: reduce)").matches });
     };
     let sandTarget = null;
     $$("[data-copy]").forEach((btn) => btn.addEventListener("click", () => {

@@ -3,8 +3,12 @@ import { VERSES } from "./verses.js";
 import { HallAudio } from "./audio.js";
 import { dissolve } from "./sand.js";
 
-// Set to true once recorded narration exists at narration/line-01.mp3 … line-NN.mp3.
-const RECORDED_NARRATION = false;
+// Narration: soft recorded lines at narration/line-01.mp3 … line-12.mp3 (a single-file build embeds them).
+const RECORDED_NARRATION = true;
+const narrationURL = (n) => window.__NARRATION?.[n] || `narration/line-${String(n + 1).padStart(2, "0")}.mp3`;
+// Optional theme music for the opening. The public site ships none; a private build can set window.__THEME.
+const THEME_URL = window.__THEME || null;
+let volume = 0.8;
 
 const $ = (s) => document.querySelector(s);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -52,7 +56,7 @@ function showFallback() {
 // ---------- the invitation ----------
 async function enter(sound) {
   withSound = sound;
-  if (sound) { audio.start(); audio.swell(); }
+  if (sound) { audio.start(); if (THEME_URL) audio.playTheme(THEME_URL); else audio.swell(); }
   $("#b-music").setAttribute("aria-pressed", String(sound));
   $("#gate").classList.add("is-gone");
   const first = say("Come in. The lamps were lit for you.", 0);
@@ -99,7 +103,7 @@ function say(text, lineNo) {
   const done = (p) => p.finally(() => { if (my === sayToken) audio.duck(false); });
   if (RECORDED_NARRATION) {
     return done(new Promise((res) => {
-      const a = new Audio(`narration/line-${String(lineNo + 1).padStart(2, "0")}.mp3`);
+      const a = new Audio(narrationURL(lineNo)); a.volume = Math.min(1, volume * 1.05);
       a.ontimeupdate = () => a.duration && light(Math.floor((a.currentTime / a.duration) * words.length));
       a.onended = () => { light(words.length); setTimeout(res, 600); };
       a.onerror = () => timed().then(res);
@@ -137,12 +141,17 @@ const TOUR = [
   async () => { await say("None of them is called tested until it wins a blind trial.", 7); },
   async () => { await say("So today, every manuscript here is an honest draft.", 8); },
   async () => { openScroll(idx("ai-redteam-planner")); await wait(900); await say("Open any one. Take the words you need.", 9); },
-  async () => { const s = say("They will return to the page for the next reader.", 10); await wait(700); audio.sand(1.3); await dissolve($("#s-text"), { colour: "#6b4a22", reduced }); await s; },
+  async () => { const s = say("They will return to the page for the next reader.", 10); await wait(700); audio.sand(1.3); await dissolve($("#s-text"), { colour: "#b8892f", reduced }); await s; },
   async () => { await closeScroll(); await world.back(); await say("The hall is yours.", 11); $("#caption").hidden = true; }
 ];
 let tour = { on: false, step: 1, token: 0 };
 async function startTour(from = tour.step) {
   const my = ++tour.token; tour.on = true; setTourButton(true);
+  if (from <= 1 && audio.themePlaying) {
+    world.walkTo(world.frameAngle(idx("root-cause-analysis")) + 1.6, Math.max(4000, audio.themeLeft() * 1000));
+    await Promise.race([audio.themeEnded, new Promise((r) => { const t = setInterval(() => { if (my !== tour.token) { clearInterval(t); r(); } }, 200); })]);
+    if (my !== tour.token) return;
+  }
   for (let s = from; s < TOUR.length; s++) {
     tour.step = s;
     if (my !== tour.token) return;
@@ -303,9 +312,8 @@ function openScroll(i) {
   fill(data.prompts[i]);
   $("#pill").hidden = true;
   if (!tour.on) hush();
+  $("#bar").hidden = true;
   const sc = $("#scroll"); sc.hidden = false;
-  const h = $(".parchment").getBoundingClientRect().height;
-  sc.style.setProperty("--half", `${Math.round(h / 2)}px`);
   audio.rustle();
   requestAnimationFrame(() => requestAnimationFrame(() => sc.classList.add("is-open")));
   setTimeout(() => $("#s-copy").focus({ preventScroll: true }), reduced ? 0 : 500);
@@ -313,7 +321,7 @@ function openScroll(i) {
 function closeScroll() {
   if (!scrollOpen) return Promise.resolve();
   const sc = $("#scroll"); sc.classList.remove("is-open"); audio.rustle();
-  return new Promise((r) => setTimeout(() => { sc.hidden = true; scrollOpen = false; placePill(); (lastFocus || document.body).focus?.({ preventScroll: true }); r(); }, reduced ? 0 : 780));
+  return new Promise((r) => setTimeout(() => { sc.hidden = true; scrollOpen = false; $("#bar").hidden = false; placePill(); (lastFocus || document.body).focus?.({ preventScroll: true }); r(); }, reduced ? 0 : 520));
 }
 $("#s-close").addEventListener("click", () => { stopTour(); closeScroll(); });
 $("#scroll").addEventListener("click", (e) => { if (e.target.id === "scroll") { stopTour(); closeScroll(); } });
@@ -330,8 +338,12 @@ async function copyAndDissolve(text, el, label) {
   const ok = await writeClipboard(text);
   $("#s-copied").textContent = ok ? `${label} copied. The words return in a moment.` : "Copy was blocked by the browser. Select the text and copy it by hand.";
   if (!ok) return;
+  const btn = document.activeElement?.classList?.contains("btn-seal") ? document.activeElement : $("#s-copy");
+  const lbl = btn.querySelector("span"), was = lbl.textContent;
+  btn.classList.add("is-done"); lbl.textContent = "Copied";
+  setTimeout(() => { btn.classList.remove("is-done"); lbl.textContent = was; }, 2600);
   audio.sand(1.3);
-  await dissolve(el, { colour: "#6b4a22", reduced });
+  await dissolve(el, { colour: "#b8892f", reduced });
 }
 $("#s-copy").addEventListener("click", () => { selectTab("prompt"); copyAndDissolve(data.prompts[current].text, $("#s-text"), "Prompt"); });
 $("#s-copy-filled").addEventListener("click", () => {
@@ -380,7 +392,7 @@ $("#b-music").addEventListener("click", () => {
   $("#b-music").setAttribute("aria-pressed", String(on));
   if (on) { withSound = true; audio.start(); audio.setMusic(true); } else audio.setMusic(false);
 });
-$("#b-vol").addEventListener("input", (e) => audio.volume(+e.target.value));
+$("#b-vol").addEventListener("input", (e) => { volume = +e.target.value; audio.volume(volume); });
 
 // pause everything when the tab is hidden
 document.addEventListener("visibilitychange", () => {
