@@ -1,6 +1,6 @@
 # Prompt Guide
 
-[![Prompt Guide: a night library for Claude. Walk the hall, wake a manuscript, read and copy.](site/assets/social-preview.png)](https://sankettheinventor.github.io/Prompt_Guide-FDE/)
+[![Prompt Guide: a night library for Claude. Walk the hall, wake a manuscript, read and copy.](site/assets/banner.jpg)](https://sankettheinventor.github.io/Prompt_Guide-FDE/)
 
 **[Enter the Hall of Manuscripts](https://sankettheinventor.github.io/Prompt_Guide-FDE/)**: walk a lamp-lit hall of 31 prompts, hear the guided tour, open any manuscript and copy it. Best with sound on.
 
