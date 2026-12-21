@@ -1,10 +1,14 @@
 # Prompt Guide
 
+[![Prompt Guide: a night library for Claude. Walk the hall, wake a manuscript, read and copy.](site/assets/social-preview.png)](https://sankettheinventor.github.io/Prompt_Guide-FDE/)
+
+**[Enter the Hall of Manuscripts](https://sankettheinventor.github.io/Prompt_Guide-FDE/)**: walk a lamp-lit hall of 31 prompts, hear the guided tour, open any manuscript and copy it. Best with sound on.
+
 **Prompts that say what they need, and show whether they work.**
 
 A library of evidence-based prompts for engineering leadership, analysis, engineering, security and documentation work with Claude, plus forward-deployed engineering (FDE) case studies. Every prompt uses the same fifteen-part template, carries its own scoring checklist, and is marked draft until it passes a blind output test.
 
-[Browse the website](https://sankettheinventor.github.io/Prompt_Guide-FDE/) · [Why it works](https://sankettheinventor.github.io/Prompt_Guide-FDE/why-it-works/) · [Results](https://sankettheinventor.github.io/Prompt_Guide-FDE/results/) · [FDE case studies](fde/README.md)
+[Enter the hall](https://sankettheinventor.github.io/Prompt_Guide-FDE/) · [Plain library](https://sankettheinventor.github.io/Prompt_Guide-FDE/library/) · [Why it works](https://sankettheinventor.github.io/Prompt_Guide-FDE/why-it-works/) · [Results](https://sankettheinventor.github.io/Prompt_Guide-FDE/results/) · [FDE case studies](fde/README.md)
 
 ![Checks](https://github.com/sankettheinventor/Prompt_Guide-FDE/actions/workflows/pages.yml/badge.svg)
 
