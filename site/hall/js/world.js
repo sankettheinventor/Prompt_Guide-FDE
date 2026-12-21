@@ -390,6 +390,11 @@ export function createWorld(canvas, data, opts = {}) {
       await glideTo({ th: FIRST + 0.42, ...WALK() }, reduced ? 0 : 2300, { th: easeExpo, yaw: easeCubic, r: easeCubic, y: easeCubic, pitch: easeCubic });
       portalPower = 0.7; mode = "walk"; target = pose.th;
     },
+    async home(dur = 2400) {
+      frames.forEach((x) => (x.target = 0)); focused = -1; mode = "walk";
+      await glideTo({ th: wrapNear(FIRST + 0.42, pose.th), ...WALK() }, dur, { th: easeCubic, yaw: easeCubic, r: easeCubic, y: easeCubic, pitch: easeCubic });
+      target = pose.th;
+    },
     nudge(d) { if (mode === "walk" && !glide) target += d; },
     walkTo(th, dur = 2600) { mode = "walk"; return glideTo({ th: wrapNear(th, pose.th), ...WALK() }, dur, { th: easeCubic, yaw: easeCubic, r: easeCubic, y: easeCubic, pitch: easeCubic }).then(() => { target = pose.th; }); },
     async focus(i, uv, dur = 950) {

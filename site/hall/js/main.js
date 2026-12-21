@@ -178,7 +178,7 @@ async function startTour(from = tour.step) {
   if (!TOUR.length) buildTour();
   if (from <= 1 && audio.themePlaying) {
     // let the opening of the theme breathe while the camera drifts in
-    world.walkTo(world.frameAngle(0) + 0.5, 8000);
+    world.walkTo(world.frameAngle(0) + 0.14, 8000);
     for (let t = 0; t < 40 && my === tour.token; t++) await wait(200);
     if (my !== tour.token) return;
   }
@@ -234,6 +234,16 @@ async function step(dir) {
   const n = world.neighbour(dir);
   if (n >= 0 && n !== world.focused) focusFrame(n);
 }
+// Home: everything closes, the camera glides back to where the hall begins, and the tour starts over.
+async function goHome() {
+  stopTour();
+  closePanels();
+  if (scrollOpen) await closeScroll();
+  $("#pill").hidden = true;
+  tour.step = 1; setTourButton(false);
+  await world.home(reduced ? 0 : 2400);
+}
+$("#b-home").addEventListener("click", goHome);
 $("#b-prev").addEventListener("click", () => step(-1));
 $("#b-next").addEventListener("click", () => step(1));
 
@@ -293,6 +303,7 @@ addEventListener("keydown", (e) => {
     return;
   }
   if (panelOpen || scrollOpen || /input|textarea/i.test(e.target.tagName)) return;
+  if (e.key === "Home") { e.preventDefault(); goHome(); return; }
   if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); step(1); }
   if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); step(-1); }
   if (e.key === "Enter" && world.mode === "focus" && e.target === document.body) openScroll(world.focused);

@@ -56,7 +56,7 @@ canvas#world.is-drag { cursor: grabbing; } canvas#world.is-over { cursor: pointe
 .hint.is-faded { opacity: 0; }
 
 /* focus pill */
-.pill { position: fixed; z-index: 16; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; cursor: pointer; background: rgba(7,20,44,.75); color: var(--ivory); font-weight: 600; box-shadow: 0 0 0 1px var(--teal), 0 0 30px -4px rgba(70,227,211,.65); backdrop-filter: blur(6px); transform: translate(-50%, 0); }
+.pill { position: fixed; z-index: 16; white-space: nowrap; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; cursor: pointer; background: rgba(7,20,44,.75); color: var(--ivory); font-weight: 600; box-shadow: 0 0 0 1px var(--teal), 0 0 30px -4px rgba(70,227,211,.65); backdrop-filter: blur(6px); transform: translate(-50%, 0); }
 
 /* caption and the control bar, bottom centre */
 .caption { position: fixed; left: 50%; bottom: calc(var(--bar-h) + 26px + var(--safe-b)); transform: translateX(-50%); z-index: 22; width: min(620px, calc(100% - 32px)); margin: 0; text-align: center; font: 400 clamp(18px, 2.3vw, 22px)/1.45 var(--display); color: var(--ivory); text-shadow: 0 2px 18px rgba(4,10,24,.95), 0 0 2px rgba(4,10,24,.9); }
@@ -73,7 +73,7 @@ canvas#world.is-drag { cursor: grabbing; } canvas#world.is-over { cursor: pointe
 .b[aria-pressed="false"] { opacity: .5; }
 .sep { width: 1px; height: 26px; background: rgba(214,168,78,.3); margin: 0 6px; }
 #b-vol { width: 90px; accent-color: var(--gold); }
-@media (max-width: 420px) { #b-vol { width: 58px; } .b { min-width: 40px; padding: 0 6px; } .sep { margin: 0 2px; } }
+@media (max-width: 440px) { #b-vol, #b-vol + .sep { display: none; } .b { min-width: 40px; padding: 0 6px; } .b-tour { padding: 0 14px 0 10px; } .sep { margin: 0 3px; } }
 
 /* the open manuscript: a full page, even margins on all four sides */
 .scroll { --m: clamp(12px, 3.2vw, 40px); position: fixed; inset: 0; z-index: 40; display: flex;
