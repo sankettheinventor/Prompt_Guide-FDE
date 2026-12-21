@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prompt Guide: the Hall of Manuscripts</title>
+<meta name="description" content="A night library of 31 prompts for Claude. Walk the hall, wake a manuscript, unroll it, and take the words you need.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prompt Guide: the Hall of Manuscripts">
+<meta property="og:description" content="A night library of 31 prompts. Walk the hall, wake a manuscript, unroll it, take the words you need.">
+<meta property="og:image" content="https://sankettheinventor.github.io/Prompt_Guide-FDE/hall/og.png">
+<meta property="og:image:alt" content="A lamp-lit stone manuscript glowing teal and gold in a curved night hall carved with Sanskrit verses.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07142c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%2307142c%22/%3E%3Cpath d=%22M16 5c4 6 5 10 0 17-5-7-4-11 0-17z%22 fill=%22%23ff9a3d%22/%3E%3Crect x=%2210%22 y=%2223%22 width=%2212%22 height=%223%22 rx=%221.5%22 fill=%22%23d6a84e%22/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/tiro-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="hall.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body>
+<a class="skip" href="#list-panel">Skip to the list of prompts</a>
+<canvas id="world" aria-hidden="true"></canvas>
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<!-- the invitation -->
+<section class="gate" id="gate" aria-labelledby="gate-title">
+  <div class="gate-inner">
+    <p class="gate-kicker">A night library of 31 prompts</p>
+    <h1 id="gate-title">Prompt Guide</h1>
+    <p class="gate-by">by Sanket Toraskar</p>
+    <div class="gate-actions">
+      <button class="btn btn-lamp" type="button" id="enter-sound" disabled>Enter with sound</button>
+      <button class="btn btn-quiet" type="button" id="enter-quiet" disabled>Enter quietly</button>
+    </div>
+    <p class="gate-note" id="gate-note" aria-live="polite">Lighting the lamps…</p>
+  </div>
+</section>
+
+<!-- heads-up links -->
+<header class="hud" id="hud" hidden>
+  <span class="hud-brand">Prompt Guide</span>
+  <nav class="hud-links" aria-label="Hall">
+    <button type="button" data-open="list">All manuscripts</button>
+    <button type="button" data-open="verses">The verses</button>
+  </nav>
+</header>
+<p class="hint" id="hint" hidden>Scroll or drag to walk. Touch a manuscript to wake it.</p>
+
+<button class="pill" id="pill" type="button" hidden>Open the manuscript</button>
+
+<!-- narration caption and the control bar -->
+<p class="caption" id="caption" aria-live="polite" hidden></p>
+<div class="bar" id="bar" role="toolbar" aria-label="Hall controls" hidden>
+  <button type="button" class="b" id="b-prev" aria-label="Previous manuscript"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="b b-tour" id="b-tour" aria-label="Start the guided tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span>Tour</span></button>
+  <button type="button" class="b" id="b-next" aria-label="Next manuscript"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" class="b" id="b-music" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+  <input type="range" id="b-vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" class="b" data-open="list" aria-label="All manuscripts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div>
+
+<!-- the scroll -->
+<div class="scroll" id="scroll" role="dialog" aria-modal="true" aria-labelledby="s-title" hidden>
+  <div class="scroll-light" aria-hidden="true"></div>
+  <div class="roller roller-top" aria-hidden="true"><i class="cap"></i><i class="rod"></i><i class="cap"></i></div>
+  <article class="parchment" data-sand-view>
+    <header class="s-head">
+      <p class="s-area" id="s-area"></p>
+      <h2 id="s-title"></h2>
+      <p class="s-summary" id="s-summary"></p>
+      <div class="s-actions">
+        <button type="button" class="btn btn-ink" id="s-copy">Copy prompt</button>
+        <span class="s-status" id="s-status"></span>
+        <span class="s-copied" id="s-copied" role="status" aria-live="polite"></span>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Manuscript">
+        <button role="tab" type="button" aria-selected="true" data-tab="prompt">Prompt</button>
+        <button role="tab" type="button" aria-selected="false" data-tab="fill">Fill in</button>
+        <button role="tab" type="button" aria-selected="false" data-tab="research">Research</button>
+        <button role="tab" type="button" aria-selected="false" data-tab="results">Results</button>
+      </div>
+    </header>
+    <div class="s-body" id="s-body" tabindex="0">
+      <section role="tabpanel" data-panel="prompt"><pre class="s-text" id="s-text"></pre></section>
+      <section role="tabpanel" data-panel="fill" hidden><p class="s-lead">Write your material into each slot, then copy the filled prompt.</p><div id="s-slots"></div><button type="button" class="btn btn-ink" id="s-copy-filled">Copy filled prompt</button></section>
+      <section role="tabpanel" data-panel="research" hidden><div id="s-research"></div></section>
+      <section role="tabpanel" data-panel="results" hidden><div id="s-results"></div></section>
+    </div>
+  </article>
+  <div class="roller roller-bottom" aria-hidden="true"><i class="cap"></i><i class="rod"></i><i class="cap"></i></div>
+  <button type="button" class="s-close" id="s-close">Roll it up</button>
+</div>
+
+<!-- all manuscripts -->
+<div class="panel" id="list-panel" role="dialog" aria-modal="true" aria-labelledby="l-title" hidden>
+  <div class="panel-inner">
+    <div class="panel-head"><h2 id="l-title">All manuscripts</h2><button type="button" class="panel-close" data-close>Close</button></div>
+    <label class="search"><span>Search</span><input type="search" id="l-q" placeholder="for example: schema, incident, stakeholders" autocomplete="off"></label>
+    <div id="l-list"></div>
+  </div>
+</div>
+
+<!-- the verses -->
+<div class="panel" id="verses-panel" role="dialog" aria-modal="true" aria-labelledby="v-title" hidden>
+  <div class="panel-inner">
+    <div class="panel-head"><h2 id="v-title">The verses on the walls</h2><button type="button" class="panel-close" data-close>Close</button></div>
+    <p class="v-lead">The walls carry four verses of the Bhagavad Gita, part of the Mahabharata's Bhishma Parva. They are about doing the work well and letting go of its reward, which is how this library treats its prompts: nothing is called tested until it has earned it.</p>
+    <div id="v-list"></div>
+    <p class="v-source">Devanagari and transliteration checked against several published editions. The English is this site's own plain translation.</p>
+  </div>
+</div>
+
+<noscript><div class="fallback"><p>The hall needs JavaScript. <a href="../prompts/">Browse the plain library</a>.</p></div></noscript>
+<div class="fallback" id="fallback" hidden><p>This device can't draw the hall. Here is the plain library instead.</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

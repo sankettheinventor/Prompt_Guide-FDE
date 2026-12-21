@@ -19,7 +19,7 @@ def main() -> int:
         text = page.read_text(encoding="utf-8")
         ids = set(re.findall(r'id="([^"]+)"', text))
         for attr, url in re.findall(r'(href|src)="([^"]+)"', text):
-            if url.startswith(("http://", "https://", "mailto:")):
+            if url.startswith(("http://", "https://", "mailto:", "data:")):
                 external.add(url)
                 continue
             checked += 1

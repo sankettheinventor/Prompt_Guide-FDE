@@ -439,6 +439,44 @@ def sync_readme(prompts, check: bool) -> bool:
     return True
 
 
+# ---------------------------------------------------------------- hall data
+def research_findings() -> list[dict]:
+    """Rows of the findings tables in site/content/why-it-works.md."""
+    rows = []
+    for line in (ROOT / "site/content/why-it-works.md").read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 3 and cells[0] not in ("Finding", "---") and not set(cells[0]) <= set("-"):
+            links = [{"label": a, "url": u} for a, u in re.findall(r"\[([^\]]+)\]\(([^)]+)\)", cells[1])]
+            rows.append({"finding": cells[0], "sources": links, "does": re.sub(r"\*\*", "", cells[2])})
+    return rows
+
+
+def hall_data(prompts) -> dict:
+    def eval_rows(md):
+        out = []
+        for line in md.splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) == 3 and cells[0] not in ("#",) and not set(cells[0]) <= set("-"):
+                out.append({"item": cells[1], "source": cells[2]})
+        return out
+    return {
+        "generated_from": CFG["repo_url"],
+        "areas": CATS,
+        "prompts": [{
+            "name": p["name"], "summary": p["summary"], "area": p["category"], "effort": p["effort"],
+            "version": p["version"], "status": p["status"], "tested_on": p["tested_on"],
+            "role": p["role"], "text": p["model_text"], "slots": p["slots"],
+            "checklist": eval_rows(p["eval_md"]), "results": p["results"],
+        } for p in prompts],
+        "research": research_findings(),
+    }
+
+
+def write_hall(prompts, target: Path):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(hall_data(prompts), ensure_ascii=False), encoding="utf-8")
+
+
 # ---------------------------------------------------------------- main
 def write(rel: str, content: str):
     target = OUT / rel
@@ -454,6 +492,10 @@ def main(argv):
         return 0 if ok else 1
     if "--write-readme" in argv:
         sync_readme(prompts, check=False)
+    if "--hall-data" in argv:  # local development of the hall
+        write_hall(prompts, ROOT / "site/hall/data/hall.json")
+        print("Wrote site/hall/data/hall.json")
+        return 0
 
     parts = template_parts()
     routes = {p["src"]: f"prompts/{p['name']}/" for p in prompts}
@@ -496,6 +538,8 @@ def main(argv):
                            f'It may have been renamed.</p><p><a class="btn btn-primary" href="{BASE_PATH}prompts/">Browse the prompts</a></p>',
                            0, "404.html", absolute=True))
     write(".nojekyll", "")
+    shutil.copytree(ROOT / "site" / "hall", OUT / "hall", ignore=shutil.ignore_patterns("data", "SPEC.md"))
+    write_hall(prompts, OUT / "hall" / "data" / "hall.json")
 
     # downloads: each prompt file, the research PDFs, and the whole library
     dl = OUT / "downloads"
