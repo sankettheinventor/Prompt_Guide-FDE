@@ -97,7 +97,7 @@ Gentle, 6–14 words a line, spoken while the camera moves. Captions always show
 11. They will return to the page for the next reader.
 12. The hall is yours.
 
-Voice: the browser's own voice is the fallback (an Indian-English voice when the device has one). For the real release, record the twelve lines as `narration/line-01.mp3` … `line-12.mp3` and set `RECORDED_NARRATION = true` in `js/main.js`. Neural voice models could not be downloaded in this environment.
+Voice: chosen by the owner on 2026-12-21: Kokoro `af_heart` (open model, Apache 2.0), speed 0.86, softened with a gentle de-ess, light compression and a small hall echo, normalised to −20 LUFS. The twelve lines are in `narration/line-01.mp3` … `line-12.mp3`. The browser's own voice is used only if a file fails to play.
 
 ## 9. The verses
 
