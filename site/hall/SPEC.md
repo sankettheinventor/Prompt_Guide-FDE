@@ -74,28 +74,23 @@ Everything is generated in the browser. Nothing plays until the visitor taps.
 
 | Layer | Design | Level |
 |---|---|---|
-| Tanpura | Sa = C#3 (138.59 Hz); Pa, Sa', Sa', low Sa cycle every 3.8 s; buzzing harmonics, low-pass bloom | about −24 dBFS |
-| Bansuri | Raag Bhupali (Sa Re Ga Pa Dha), 3–6 note phrases, 5–11 s apart, breath and vibrato | about −26 dBFS |
+| Theme music (private build) | The owner's chosen track, looped with a 2.2 s crossfade; it is the only music when present. Ducks 11 dB under the narrator. | about −5 dB of the track |
+| Tanpura (public build only) | Sa = E3 (164.81 Hz); Pa, Sa', Sa', low Sa cycle every 3.8 s | about −24 dBFS |
+| Bansuri (public build only) | Raag Dhani (Sa komal-Ga Ma Pa komal-Ni), sparse phrases | about −26 dBFS |
 | Bell | Inharmonic partials on Sa, on focus | about −18 dBFS |
 | Rustle, sand, swell | Filtered noise | −26 to −36 dBFS |
 | Mix | Hall reverb (3.4 s), compressor, high shelf −9 dB above 4 kHz; music ducks 8 dB under the voice | Volume and music toggle in the bar |
 
 ## 8. Narrator script (sutradhar)
 
-Gentle, 6–14 words a line, spoken while the camera moves. Captions always show, with the spoken word lit.
+The tour is complete: it walks all 31 manuscripts in the order they hang, area by area, and takes about five minutes. Every line is in `tools/make_narration.py`, the single source for both the captions (`js/narration.js`) and the recordings (`narration/<key>.mp3`). The caption shows the area and the count, for example "Thinking · 13 of 31".
 
-1. Come in. The lamps were lit for you.
-2. This is a hall of manuscripts. Each one holds a single prompt.
-3. Touch one, and its letters wake.
-4. Every manuscript is written in fifteen parts, and every rule carries its reason.
-5. The verses on these walls come from the Mahabharata.
-6. They ask for the work itself, not its reward.
-7. This one was weighed against the way real experts work.
-8. None of them is called tested until it wins a blind trial.
-9. So today, every manuscript here is an honest draft.
-10. Open any one. Take the words you need.
-11. They will return to the page for the next reader.
-12. The hall is yours.
+1. Greeting during the fly-in, then two lines that open the walk.
+2. For each area, one line that says what its manuscripts are for, then each manuscript in turn: the camera turns to it, its letters wake, and the narrator says its name and what it does.
+3. After the first manuscript: the fifteen parts. Between thinking and engineering: the camera steps back for the verses. After the AI red-team planner: the honest-draft lines.
+4. The last manuscript opens as a page; its words turn to sand and return; "The hall is yours."
+
+Any touch, scroll or key pauses the tour; "Continue" resumes from the same manuscript.
 
 Voice: chosen by the owner on 2026-12-21: Kokoro `af_heart` (open model, Apache 2.0), speed 0.86, softened with a gentle de-ess, light compression and a small hall echo, normalised to −20 LUFS. The twelve lines are in `narration/line-01.mp3` … `line-12.mp3`. The browser's own voice is used only if a file fails to play.
 

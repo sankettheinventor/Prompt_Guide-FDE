@@ -392,9 +392,9 @@ export function createWorld(canvas, data, opts = {}) {
     },
     nudge(d) { if (mode === "walk" && !glide) target += d; },
     walkTo(th, dur = 2600) { mode = "walk"; return glideTo({ th: wrapNear(th, pose.th), ...WALK() }, dur, { th: easeCubic, yaw: easeCubic, r: easeCubic, y: easeCubic, pitch: easeCubic }).then(() => { target = pose.th; }); },
-    async focus(i, uv) {
+    async focus(i, uv, dur = 950) {
       focused = i; mode = "focus"; ignite(i, uv);
-      await glideTo(focusPose(i));
+      await glideTo(focusPose(i), dur);
     },
     async back() {
       if (mode !== "focus") return;

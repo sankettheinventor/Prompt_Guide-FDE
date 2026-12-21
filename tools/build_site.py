@@ -544,7 +544,7 @@ def main(argv):
     shutil.copy(hall / "index.html", OUT / "index.html")
     shutil.copy(hall / "hall.css", OUT / "hall.css")
     for folder in ["js", "vendor", "fonts", "narration"]:
-        shutil.copytree(hall / folder, OUT / folder)
+        shutil.copytree(hall / folder, OUT / folder, ignore=shutil.ignore_patterns("hashes.json"))
     write_hall(prompts, OUT / "data" / "hall.json")
 
     # downloads: each prompt file, the research PDFs, and the whole library

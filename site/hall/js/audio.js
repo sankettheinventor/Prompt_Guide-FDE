@@ -6,6 +6,7 @@
 const SA = 164.81;                      // E3, tanpura Sa
 const RAGA = [1, 6 / 5, 4 / 3, 3 / 2, 16 / 9, 2, 12 / 5, 8 / 3];
 const db = (d) => Math.pow(10, d / 20);
+const THEME_LEVEL = 0.55;
 
 export class HallAudio {
   constructor() { this.ctx = null; this.musicOn = true; this.timers = []; }
@@ -32,31 +33,42 @@ export class HallAudio {
     this.sfx = ctx.createGain(); this.sfx.gain.value = 1; this.sfx.connect(this.master);
     const sfxSend = ctx.createGain(); sfxSend.gain.value = 0.4; this.sfx.connect(sfxSend); sfxSend.connect(this.verb);
     this.noise = this.makeNoise();
-    this.tanpura();
-    this.flute();
-    if (!this.themePlaying) this.setMusic(true);
+    if (!this.themePlaying) { this.tanpura(); this.flute(); this.setMusic(true); }
   }
 
-  // Opening theme: a music file played once on entry, then the tanpura and flute take over.
+  // Theme music: when a track is supplied it is the hall's only music, looped with a soft
+  // crossfade for as long as the visitor stays. Without one, the generated tanpura and flute play.
   playTheme(url) {
     const ctx = this.ctx; if (!ctx) return;
-    const el = (this.themeEl = new Audio(url)); el.preload = "auto";
-    const src = ctx.createMediaElementSource(el);
-    this.themeGain = ctx.createGain(); this.themeGain.gain.value = 0.62;
-    const send = ctx.createGain(); send.gain.value = 0.18;
-    src.connect(this.themeGain); this.themeGain.connect(this.out); this.themeGain.connect(send); send.connect(this.verb);
     this.themePlaying = true;
     this.music.gain.cancelScheduledValues(ctx.currentTime); this.music.gain.value = 0;
-    this.themeEnded = new Promise((res) => {
-      const done = () => { if (!this.themePlaying) return; this.themePlaying = false; if (this.musicOn) this.setMusic(true); res(); };
-      el.addEventListener("ended", done);
-      el.addEventListener("error", done);
-      this._endTheme = done;
-    });
-    el.play().catch(() => this._endTheme());
-    setTimeout(() => this.bell(-22), 600);
+    this.stopGenerated();
+    this.themeGain = ctx.createGain(); this.themeGain.gain.value = 0;
+    this.themeGain.gain.setTargetAtTime(this.musicOn ? THEME_LEVEL : 0, ctx.currentTime, 0.4);
+    const send = ctx.createGain(); send.gain.value = 0.16;
+    this.themeGain.connect(this.out); this.themeGain.connect(send); send.connect(this.verb);
+    fetch(url).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)).then((buf) => {
+      this.themeBuf = buf;
+      this.loopTheme(ctx.currentTime + 0.05, true);
+    }).catch((e) => { console.warn("theme could not play", e); this.themePlaying = false; this.tanpura(); this.flute(); this.setMusic(this.musicOn); });
+    setTimeout(() => this.bell(-24), 500);
   }
-  themeLeft() { const e = this.themeEl; return e && e.duration ? Math.max(0, e.duration - e.currentTime) : 30; }
+  loopTheme(at, first) {
+    if (!this.ctx || !this.themePlaying) return;
+    if (this.ctx.state !== "running") { this.themeTimer = setTimeout(() => this.loopTheme(Math.max(at, this.ctx.currentTime + 0.05), first), 1000); return; }
+    const ctx = this.ctx, buf = this.themeBuf, XF = 2.2, START = first ? 0.9 : 0.95;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buf; src.connect(g); g.connect(this.themeGain);
+    const len = buf.duration - START;
+    g.gain.setValueAtTime(first ? 1 : 0.0001, at);
+    if (!first) g.gain.exponentialRampToValueAtTime(1, at + XF);
+    g.gain.setValueAtTime(1, at + len - XF); g.gain.linearRampToValueAtTime(0.0001, at + len);
+    src.start(at, START); src.stop(at + len + 0.05);
+    this.themeSrc = src;
+    const next = at + len - XF;
+    this.themeTimer = setTimeout(() => this.loopTheme(next, false), Math.max(0, (next - ctx.currentTime - 1) * 1000));
+  }
+  stopGenerated() { this.timers.forEach(clearTimeout); this.timers = []; }
 
   impulse(seconds, decay) {
     const ctx = this.ctx, len = Math.floor(ctx.sampleRate * seconds), b = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -191,16 +203,16 @@ export class HallAudio {
 
   setMusic(on) {
     this.musicOn = on; if (!this.ctx) return;
-    if (this.themeEl && this.themePlaying) { this.themeGain.gain.setTargetAtTime(on ? 0.62 : 0, this.ctx.currentTime, 0.25); return; }
+    if (this.themePlaying) { this.themeGain.gain.setTargetAtTime(on ? THEME_LEVEL : 0, this.ctx.currentTime, 0.25); return; }
     const t = this.ctx.currentTime; this.music.gain.cancelScheduledValues(t);
     this.music.gain.setTargetAtTime(on ? 1 : 0, t, on ? 1.4 : 0.25);
   }
   duck(down) {
     if (!this.ctx || !this.musicOn) return;
-    if (this.themePlaying) { this.themeGain.gain.setTargetAtTime(down ? 0.62 * db(-10) : 0.62, this.ctx.currentTime, 0.15); return; }
+    if (this.themePlaying) { this.themeGain.gain.setTargetAtTime(down ? THEME_LEVEL * db(-11) : THEME_LEVEL, this.ctx.currentTime, down ? 0.12 : 0.5); return; }
     this.music.gain.setTargetAtTime(down ? db(-8) : 1, this.ctx.currentTime, 0.1);
   }
   volume(v) { if (this.out) this.out.gain.setTargetAtTime(v / 0.8, this.ctx.currentTime, 0.05); }
-  suspend() { if (this.ctx) this.ctx.suspend(); this.themeEl?.pause(); }
-  resume() { if (this.ctx) this.ctx.resume(); if (this.themePlaying) this.themeEl?.play().catch(() => {}); }
+  suspend() { if (this.ctx) this.ctx.suspend(); }
+  resume() { if (this.ctx) this.ctx.resume(); }
 }

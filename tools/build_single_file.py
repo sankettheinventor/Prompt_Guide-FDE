@@ -86,7 +86,7 @@ def main() -> int:
     html = re.sub(r'<link rel="preload"[^>]*>\n', "", html)
     html = html.replace('<link rel="stylesheet" href="hall.css">', f"<style>\n{css}\n</style>")
     html = re.sub(r'<script type="importmap">.*?</script>\n', "", html, flags=re.S)
-    narration = [data_url(f, "audio/mpeg") for f in sorted((HALL / "narration").glob("line-*.mp3"))]
+    narration = {f.stem: data_url(f, "audio/mpeg") for f in sorted((HALL / "narration").glob("*.mp3"))}
     pre = f"window.__NARRATION={json.dumps(narration)};"
     if theme:
         pre += f"window.__THEME={json.dumps(data_url(theme, 'audio/mpeg'))};"

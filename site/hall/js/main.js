@@ -2,10 +2,11 @@
 import { VERSES } from "./verses.js";
 import { HallAudio } from "./audio.js";
 import { dissolve } from "./sand.js";
+import { LINES } from "./narration.js";
 
-// Narration: soft recorded lines at narration/line-01.mp3 … line-12.mp3 (a single-file build embeds them).
+// Narration: soft recorded lines at narration/<key>.mp3, voice af_heart (a single-file build embeds them).
 const RECORDED_NARRATION = true;
-const narrationURL = (n) => window.__NARRATION?.[n] || `narration/line-${String(n + 1).padStart(2, "0")}.mp3`;
+const narrationURL = (key) => window.__NARRATION?.[key] || `narration/${key}.mp3`;
 // Optional theme music for the opening. The public site ships none; a private build can set window.__THEME.
 const THEME_URL = window.__THEME || null;
 let volume = 0.8;
@@ -59,7 +60,7 @@ async function enter(sound) {
   if (sound) { audio.start(); if (THEME_URL) audio.playTheme(THEME_URL); else audio.swell(); }
   $("#b-music").setAttribute("aria-pressed", String(sound));
   $("#gate").classList.add("is-gone");
-  const first = say("Come in. The lamps were lit for you.", 0);
+  const first = say("intro-01");
   await world.enter();
   await first;
   ["#hud", "#bar", "#hint"].forEach((s) => ($(s).hidden = false));
@@ -85,12 +86,13 @@ function pickVoice() {
 }
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => { voice = pickVoice(); };
 
-let sayToken = 0;
-function say(text, lineNo) {
+let sayToken = 0, voiceEl = null;
+function say(key, meta = "") {
   const my = ++sayToken;
+  const line = LINES[key], text = line.show;
   const cap = $("#caption");
   const words = text.split(" ");
-  cap.innerHTML = words.map((w, i) => `<span class="w" data-i="${i}">${esc(w)}</span>`).join(" ");
+  cap.innerHTML = (meta ? `<small class="cm">${esc(meta)}</small>` : "") + words.map((w, i) => `<span class="w" data-i="${i}">${esc(w)}</span>`).join(" ");
   cap.hidden = false;
   const light = (n) => cap.querySelectorAll(".w").forEach((s, i) => s.classList.toggle("on", i <= n));
   const timed = () => new Promise(async (res) => {
@@ -103,7 +105,8 @@ function say(text, lineNo) {
   const done = (p) => p.finally(() => { if (my === sayToken) audio.duck(false); });
   if (RECORDED_NARRATION) {
     return done(new Promise((res) => {
-      const a = new Audio(narrationURL(lineNo)); a.volume = Math.min(1, volume * 1.05);
+      if (voiceEl) voiceEl.pause();
+      const a = (voiceEl = new Audio(narrationURL(key))); a.volume = Math.min(1, volume * 1.05);
       a.ontimeupdate = () => a.duration && light(Math.floor((a.currentTime / a.duration) * words.length));
       a.onended = () => { light(words.length); setTimeout(res, 600); };
       a.onerror = () => timed().then(res);
@@ -113,7 +116,7 @@ function say(text, lineNo) {
   if (!("speechSynthesis" in window)) return done(timed());
   return done(new Promise((res) => {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(line.say);
     voice = voice || pickVoice(); if (voice) u.voice = voice;
     u.lang = voice?.lang || "en-IN"; u.rate = 0.9; u.pitch = 1.0; u.volume = 0.95;
     let started = false, finished = false;
@@ -126,30 +129,57 @@ function say(text, lineNo) {
     setTimeout(() => { if (!started && !finished) { speechSynthesis.cancel(); finished = true; timed().then(res); } }, 1800);
   }));
 }
-function hush() { sayToken++; if ("speechSynthesis" in window) speechSynthesis.cancel(); audio.duck(false); $("#caption").hidden = true; }
+function hush() { sayToken++; if (voiceEl) { voiceEl.pause(); voiceEl = null; } if ("speechSynthesis" in window) speechSynthesis.cancel(); audio.duck(false); $("#caption").hidden = true; }
 
 // ---------- the guided tour ----------
 const idx = (name) => Math.max(0, data.prompts.findIndex((p) => p.name === name));
-const TOUR = [
-  null, // step 0 is the greeting, spoken during the fly-in
-  async () => { world.walkTo(world.frameAngle(idx("root-cause-analysis")) + 0.55, 4200); await say("This is a hall of manuscripts. Each one holds a single prompt.", 1); },
-  async () => { await focusFrame(idx("root-cause-analysis")); await say("Touch one, and its letters wake.", 2); },
-  async () => { await say("Every manuscript is written in fifteen parts, and every rule carries its reason.", 3); },
-  async () => { await world.back(); world.walkTo(world.wallVerseAngle() - 0.25, 5200); await say("The verses on these walls come from the Mahabharata.", 4); },
-  async () => { await say("They ask for the work itself, not its reward.", 5); },
-  async () => { await focusFrame(idx("ai-redteam-planner"), 1700); await say("This one was weighed against the way real experts work.", 6); },
-  async () => { await say("None of them is called tested until it wins a blind trial.", 7); },
-  async () => { await say("So today, every manuscript here is an honest draft.", 8); },
-  async () => { openScroll(idx("ai-redteam-planner")); await wait(900); await say("Open any one. Take the words you need.", 9); },
-  async () => { const s = say("They will return to the page for the next reader.", 10); await wait(700); audio.sand(1.3); await dissolve($("#s-text"), { colour: "#b8892f", reduced }); await s; },
-  async () => { await closeScroll(); await world.back(); await say("The hall is yours.", 11); $("#caption").hidden = true; }
-];
+// The full tour walks every manuscript in the order they hang, area by area.
+let TOUR = [];
+function buildTour() {
+  const n = data.prompts.length, steps = [null]; // step 0 is the greeting, spoken during the fly-in
+  steps.push(async () => { await say("intro-02"); });
+  steps.push(async () => { await say("intro-03"); });
+  let area = null, count = 0;
+  data.prompts.forEach((p, i) => {
+    const meta = () => `${data.areas[p.area]} · ${i + 1} of ${n}`;
+    if (p.area !== area) {
+      area = p.area;
+      if (area === "engineering") {
+        // between thinking and engineering: step back and read the walls
+        steps.push(async () => { await world.back(); world.walkTo(world.wallVerseAngle() - 0.2, 6000); await say("verse-01"); });
+        steps.push(async () => { await say("verse-02"); });
+      }
+      steps.push(async () => { if (world.mode === "focus") world.back(); await say(`area-${p.area}`, data.areas[p.area]); });
+    }
+    count++;
+    const first = count === 1;
+    steps.push(async () => {
+      await focusFrame(i, first ? 2200 : 0, undefined, { quiet: !first, dur: first ? 950 : 1700 });
+      if (first) await say("intro-04", meta());
+      await say(`p-${p.name}`, meta());
+      if (first) await say("intro-05", meta());
+      await wait(450);
+    });
+    if (p.name === "ai-redteam-planner") {
+      steps.push(async () => { await say("test-01", meta()); });
+      steps.push(async () => { await say("test-02", meta()); });
+      steps.push(async () => { await say("test-03", meta()); });
+    }
+  });
+  const last = n - 1;
+  steps.push(async () => { openScroll(last); await wait(900); await say("end-01"); });
+  steps.push(async () => { const s = say("end-02"); await wait(700); audio.sand(1.3); await dissolve($("#s-text"), { colour: "#b8892f", reduced }); await s; });
+  steps.push(async () => { await closeScroll(); await world.back(); await say("end-03"); await wait(800); $("#caption").hidden = true; });
+  TOUR = steps;
+}
 let tour = { on: false, step: 1, token: 0 };
 async function startTour(from = tour.step) {
   const my = ++tour.token; tour.on = true; setTourButton(true);
+  if (!TOUR.length) buildTour();
   if (from <= 1 && audio.themePlaying) {
-    world.walkTo(world.frameAngle(idx("root-cause-analysis")) + 1.6, Math.max(4000, audio.themeLeft() * 1000));
-    await Promise.race([audio.themeEnded, new Promise((r) => { const t = setInterval(() => { if (my !== tour.token) { clearInterval(t); r(); } }, 200); })]);
+    // let the opening of the theme breathe while the camera drifts in
+    world.walkTo(world.frameAngle(0) + 0.5, 8000);
+    for (let t = 0; t < 40 && my === tour.token; t++) await wait(200);
     if (my !== tour.token) return;
   }
   for (let s = from; s < TOUR.length; s++) {
@@ -171,18 +201,18 @@ function setTourButton(on) {
 }
 $("#b-tour").addEventListener("click", async () => {
   if (tour.on) return stopTour();
-  if (scrollOpen && tour.step < 9) await closeScroll();
+  if (scrollOpen && tour.step < TOUR.length - 2) await closeScroll();
   startTour(tour.step);
 });
 
 // ---------- focusing a manuscript ----------
-async function focusFrame(i, travel = 0, uv) {
+async function focusFrame(i, travel = 0, uv, opt = {}) {
   fadeHint();
   $("#pill").hidden = true;
   if (travel) await world.walkTo(world.frameAngle(i) + 0.16, travel);
   current = i;
-  audio.bell(); audio.wake();
-  await world.focus(i, uv);
+  if (!opt.quiet) { audio.bell(); audio.wake(); }
+  await world.focus(i, uv, opt.dur);
   placePill();
 }
 function placePill() {
