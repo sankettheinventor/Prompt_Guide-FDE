@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.0 — 2026-12-21
+- New prompt: signature-website-builder 0.1.0 (crafted, mobile-first sites with one signature moment, opt-in sound and narration, and a share kit), with its run file for the Prompt Guide redesign in runs/.
+
 ## 1.1.0 — 2026-12-21
 - Public repo layout and GitHub Pages site, generated from the repo files by tools/build_site.py: catalogue with search and filters, a page per prompt with copy, fill-in, anatomy strip, eval checklist and results, plus results, why-it-works, guides and FDE pages.
 - New prompt: showcase-site-builder 0.1.0 (the prompt this site was built with; its run file is in runs/).
