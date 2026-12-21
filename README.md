@@ -58,7 +58,7 @@ This table is generated from the prompt files by `tools/build_site.py --write-re
 | Engineering | [project-build-plan](prompts/engineering/project-build-plan.md) | Agent-ready task plan with critical path | high | draft |
 | Engineering | [research-plan](prompts/engineering/research-plan.md) | ML research / new-model plan with gates and compute budget | high | draft |
 | Engineering | [showcase-site-builder](prompts/engineering/showcase-site-builder.md) | Build a public repo and GitHub Pages site that showcases a body of work | high | draft |
-| Engineering | [signature-website-builder](prompts/engineering/signature-website-builder.md) | Design and build a crafted, mobile-first website with one signature moment, subtle motion, optional sound and narration, and a share kit | high | draft |
+| Engineering | [signature-website-builder](prompts/engineering/signature-website-builder.md) | Design and build an immersive, mobile-first website with an invitation moment, a 3D world, composed sound, a gentle narrated tour and a share kit | high | draft |
 | Security | [ai-redteam-planner](prompts/security/ai-redteam-planner.md) | Authorised red-team plan for an AI system | high | draft |
 | Security | [blue-team-defense-plan](prompts/security/blue-team-defense-plan.md) | Layered defence, detection and incident response | high | draft |
 | Documents and SOPs | [ai-agent-guardrails](prompts/docs/ai-agent-guardrails.md) | Hard restrictions and stop rules so agents stay on track | high | draft |

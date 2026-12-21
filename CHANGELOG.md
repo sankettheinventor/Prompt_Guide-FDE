@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 — 2026-12-21
+- signature-website-builder 0.2.0: skills roster, reference board, scene storyboard, sound and voice direction, colour method, viewport rules, technology choice and reference-fidelity checks, after the owner's review of the first build.
+- New run file: runs/2026-12-21-hall-of-manuscripts.md. Visual references are kept in references-private/ (git-ignored).
+
 ## 1.2.0 — 2026-12-21
 - New prompt: signature-website-builder 0.1.0 (crafted, mobile-first sites with one signature moment, opt-in sound and narration, and a share kit), with its run file for the Prompt Guide redesign in runs/.
 
