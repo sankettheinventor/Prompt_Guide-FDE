@@ -344,7 +344,7 @@ not a point, the biggest driver, a sanity check.
 - Push the whole guide publicly on GitHub (handle: sankettheinventor) and serve a website from it on GitHub Pages.
 - The repo itself must look polished and showcase every prompt.
 - The website is a tool: each prompt can be copied; visitors can see its results and the benefit they get from it.
-- Add the FDE (forward-deployed engineer) case-study project to the same repo and site: a series of case studies with HLD, LLD and TDD, starting with "Cold Chain Logistics AI Assistant", growing into an FDE guidebook and per-task Claude instruction prompts. Some of it comes from a course by instructor Monil Kumar.
+- Add the FDE (forward-deployed engineer) case-study project to the same repo and site: a series of case studies with HLD, LLD and TDD, starting with "Cold Chain Logistics AI Assistant", growing into an FDE guidebook and per-task Claude instruction prompts. Some of it draws on a course the owner has taken; course material appears only with the instructor's permission.
 - Will be shown in interviews; Sanket reads on a phone.
 - Sanket has a lead-designer background: the site should look crafted, not templated.
 </document_content></document>

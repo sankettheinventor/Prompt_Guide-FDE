@@ -153,6 +153,8 @@ def page(title: str, body: str, depth: int, path: str, desc: str = "", absolute:
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{CFG['base_url']}assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07142c">
 <link rel="icon" href="{up}assets/favicon.svg" type="image/svg+xml">

@@ -67,7 +67,7 @@ export function wallTexture(verses, seed = 7) {
 }
 
 const titleCase = (s) => s.replace(/-/g, " ").replace(/^./, (a) => a.toUpperCase())
-  .replace(/\b(ai|vp|prd|sop|swot|devops)\b/gi, (a) => a.toUpperCase());
+  .replace(/\b(ai|vp|prd|sop|swot)\b/gi, (a) => a.toUpperCase()).replace(/\bdevops\b/i, "DevOps").replace(/\bredteam\b/i, "red-team");
 export { titleCase };
 
 function wrap(ctx, text, maxW) {

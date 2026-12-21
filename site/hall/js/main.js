@@ -16,7 +16,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const audio = new HallAudio();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const titleOf = (name) => name.split("-").map((w) => (/^(ai|db|sop|rca|swot|prd|adr|api|llm|fde)$/i.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))).join(" ").replace("Redteam", "Red-team").replace("Db ", "DB ");
+const titleOf = (name) => name.split("-").map((w) => (/^(ai|db|sop|rca|swot|prd|adr|api|llm|fde)$/i.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))).join(" ").replace("Redteam", "Red-team").replace("Devops", "DevOps").replace("Db ", "DB ");
 
 let world = null, data = null, withSound = false, scrollOpen = false, current = -1;
 
